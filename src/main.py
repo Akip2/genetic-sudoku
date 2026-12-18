@@ -1,3 +1,4 @@
+from genetic_algorithm import GeneticAlgorithm
 from grid import Grid
 from block import Block
 from empty_tile import EmptyTile
@@ -63,3 +64,7 @@ blocks = [
 ]
 
 base_grid = Grid(blocks)
+print(str(base_grid))
+
+algo = GeneticAlgorithm()
+algo.run(base_grid, 5)

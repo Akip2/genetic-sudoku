@@ -9,15 +9,18 @@ class Tile:
     def get_value(self):
         return self._value
 
-    def change_value(self, new_value: int):
+    def set_value(self, new_value: int):
         if(not self._fixed):
             self._value = new_value
     
     def turn_empty(self):
-        self.change_value(-1)
+        self.set_value(-1)
 
     def is_fixed(self):
         return self._fixed
 
     def is_empty(self):
-        return self._value > -1
+        return self._value == -1
+
+    def __str__(self):
+        return str(self._value) if(not self.is_empty()) else "_"

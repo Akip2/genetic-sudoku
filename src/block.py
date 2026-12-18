@@ -1,3 +1,4 @@
+import random
 from tile import Tile
 
 class Block:
@@ -19,4 +20,8 @@ class Block:
             res.append(self._tiles[i])
 
         return res
+
+    def fill_empty_tiles_randomly(self):
+        for tile in self._tiles:
+            if(tile.is_empty()): tile.set_value(random.randint(1, 9))
     
