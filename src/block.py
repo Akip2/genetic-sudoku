@@ -21,7 +21,22 @@ class Block:
 
         return res
 
-    def fill_empty_tiles_randomly(self):
+    def _get_missing_values(self):
+        values = [1,2,3,4,5,6,7,8,9]
+
         for tile in self._tiles:
-            if(tile.is_empty()): tile.set_value(random.randint(1, 9))
+            if(not tile.is_empty()):
+                values.remove(tile.get_value())
+
+        return values
+
+    def fill_empty_tiles_randomly(self):
+        missing_values = self._get_missing_values()
+
+        for tile in self._tiles:
+            if(tile.is_empty()):
+                random_index = random.randint(0, len(missing_values) - 1)
+                value = missing_values.pop(random_index)
+
+                tile.set_value(value)
     
