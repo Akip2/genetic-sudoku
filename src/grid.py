@@ -1,6 +1,7 @@
 from block import Block
 
 class Grid:
+    _fitness: float
     _blocks: list[Block]
 
     def __init__(self, blocks: list[Block]):
@@ -31,6 +32,82 @@ class Grid:
             res += block.get_column(block_column_index)
 
         return res
+
+    def get_column_conflicts(self):
+        duplicates = []
+
+        for i in range(9):
+            column = self.get_column(i)
+            values = {}
+
+            for j, tile in enumerate(column):
+                value = tile.get_value()
+                if value not in values:
+                    values[value] = []
+
+                values[value].append((j, i))
+
+            for coords in values.values():
+                if len(coords) > 1:
+                    duplicates.append(coords)
+
+        return duplicates
+
+    def get_row_conflicts(self):
+        duplicates = []
+
+        for i in range(9):
+            row = self.get_row(i)
+            values = {}
+
+            for j, tile in enumerate(row):
+                value = tile.get_value()
+                if value not in values:
+                    values[value] = []
+
+                values[value].append((i, j))
+
+            for coords in values.values():
+                if len(coords) > 1:
+                    duplicates.append(coords)
+
+        return duplicates
+
+    def get_column_repetitions_nb(self):
+        res = 0
+
+        for i in range(9):
+            tiles = self.get_column(i)
+            values = []
+            for tile in tiles:
+                values.append(tile.get_value())
+
+            no_repetitions = set(values)
+
+            res += 9 - len(no_repetitions)
+
+        return res
+    
+    def get_row_repetitions_nb(self):
+        res = 0
+
+        for i in range(9):
+            tiles = self.get_row(i)
+            values = []
+            for tile in tiles:
+                values.append(tile.get_value())
+
+            no_repetitions = set(values)
+
+            res += 9 - len(no_repetitions)
+
+        return res
+
+    def set_fitness(self, fitness: float):
+        self._fitness = fitness
+
+    def get_fitness(self):
+        return self._fitness
 
     def __str__(self):
         res = ""
