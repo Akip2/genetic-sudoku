@@ -7,13 +7,13 @@ class Block:
     def __init__(self, tiles: list[Tile] = []):
         self._tiles = tiles
 
-    def getRow(self, line_index: int):
+    def get_row(self, line_index: int):
         start = line_index * 3
         end = start + 3
 
         return self._tiles[start:end]
 
-    def getColumn(self, column_index: int):
+    def get_column(self, column_index: int):
         res = []
 
         for i in range(column_index, len(self._tiles), 3):
