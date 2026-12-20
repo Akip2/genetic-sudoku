@@ -46,14 +46,17 @@ class GeneticAlgorithm:
             dominant_grid = grid_two
             recessive_grid = grid_one
 
-        blocks = []
+        blocks_one = []
+        blocks_two = []
         for i in range(9):
             if(i in block_ids):
-                blocks.append(recessive_grid.get_block(i))
+                blocks_one.append(recessive_grid.get_block(i))
+                blocks_two.append(dominant_grid.get_block(i))
             else:
-                blocks.append(dominant_grid.get_block(i))
+                blocks_one.append(dominant_grid.get_block(i))
+                blocks_two.append(recessive_grid.get_block(i))
 
-        return Grid(blocks)
+        return [Grid(blocks_one), Grid(blocks_two)]
 
     def run(self, grid_to_solve: Grid, iterations: int = 1000):
         sorted_grids = self._generate_grids(grid_to_solve)
@@ -64,9 +67,9 @@ class GeneticAlgorithm:
             parent_one = self._select_grid_to_cross(sorted_grids, self._options.tournament_size)
             parent_two = self._select_grid_to_cross(sorted_grids, self._options.tournament_size)
 
-            new_grid = self._cross(parent_one, parent_two)
-            new_grid.set_fitness(self._fitness(new_grid))
-
-            sorted_grids.add(new_grid)
+            children = self._cross(parent_one, parent_two)
+            for child in children:
+                child.set_fitness(self._fitness(child))
+                sorted_grids.add(child)
 
             print("Iteration " + str(i) + ": " + str(sorted_grids.get_avg_fitness()))
