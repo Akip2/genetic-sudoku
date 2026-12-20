@@ -109,6 +109,9 @@ class Grid:
     def get_fitness(self):
         return self._fitness
 
+    def get_block(self, block_index: int):
+        return self._blocks[block_index]
+
     def __str__(self):
         res = ""
         for i in range(9):

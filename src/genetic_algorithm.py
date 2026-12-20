@@ -1,12 +1,19 @@
+import random
 from copy import deepcopy
+from genetic_algorithm_options import GeneticAlgorithmOptions
 from grid import Grid
 from sorted_grid_list import SortedGridList
 
 class GeneticAlgorithm:
-    def _generate_grids(self, base_grid: Grid, n: int):
-        res = SortedGridList()
+    _options: GeneticAlgorithmOptions
 
-        for _ in range(n):
+    def __init__(self, options: GeneticAlgorithmOptions):
+        self._options = options
+
+    def _generate_grids(self, base_grid: Grid):
+        res = SortedGridList(self._options.max_population_size)
+
+        for _ in range(self._options.initial_population_size):
             new_grid = deepcopy(base_grid)
             new_grid.fill_empty_tiles_randomly()
 
@@ -20,6 +27,46 @@ class GeneticAlgorithm:
     def _fitness(self, grid: Grid):
         return -(grid.get_column_repetitions_nb() + grid.get_row_repetitions_nb())
 
-    def run(self, grid_to_solve: Grid, n: int):
-        sorted_grids = self._generate_grids(grid_to_solve, n)
-        print(sorted_grids.get_avg_fitness())
+    def _select_grid_to_cross(self, grids: SortedGridList, tournament_size: int):
+        contestants = random.sample(list(grids), tournament_size)
+        return max(contestants, key=lambda x: x.get_fitness())
+
+    def _cross(self, grid_one: Grid, grid_two: Grid):
+        block_ids = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+
+        for i in range(5):
+            random_index = random.randint(0, 8 - i)
+            id = block_ids[random_index]
+            block_ids.remove(id)
+
+        if(random.randint(0, 1) > 0):
+            dominant_grid = grid_one
+            recessive_grid = grid_two
+        else:
+            dominant_grid = grid_two
+            recessive_grid = grid_one
+
+        blocks = []
+        for i in range(9):
+            if(i in block_ids):
+                blocks.append(recessive_grid.get_block(i))
+            else:
+                blocks.append(dominant_grid.get_block(i))
+
+        return Grid(blocks)
+
+    def run(self, grid_to_solve: Grid, iterations: int = 1000):
+        sorted_grids = self._generate_grids(grid_to_solve)
+
+        print("Base fitness:", sorted_grids.get_avg_fitness())
+
+        for i in range(iterations):
+            parent_one = self._select_grid_to_cross(sorted_grids, self._options.tournament_size)
+            parent_two = self._select_grid_to_cross(sorted_grids, self._options.tournament_size)
+
+            new_grid = self._cross(parent_one, parent_two)
+            new_grid.set_fitness(self._fitness(new_grid))
+
+            sorted_grids.add(new_grid)
+
+            print("Iteration " + str(i) + ": " + str(sorted_grids.get_avg_fitness()))

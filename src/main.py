@@ -1,4 +1,5 @@
 from genetic_algorithm import GeneticAlgorithm
+from genetic_algorithm_options import GeneticAlgorithmOptions
 from grid import Grid
 from block import Block
 from empty_tile import EmptyTile
@@ -66,5 +67,11 @@ blocks = [
 base_grid = Grid(blocks)
 print(str(base_grid))
 
-algo = GeneticAlgorithm()
-algo.run(base_grid, 5)
+options = GeneticAlgorithmOptions(
+    initial_population_size=50,
+    max_population_size=100,
+    tournament_size=5
+)
+
+algo = GeneticAlgorithm(options)
+algo.run(base_grid, 500)

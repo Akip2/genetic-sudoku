@@ -2,9 +2,11 @@ from grid import Grid
 
 class SortedGridList:
     _grids: list[Grid]
+    _max_size: int
 
-    def __init__(self):
+    def __init__(self, max_size: int):
         self._grids = []
+        self._max_size = max_size
 
     def add(self, grid: Grid):
         i = 0
@@ -22,6 +24,9 @@ class SortedGridList:
             self._grids.insert(i, grid)
         else:
             self._grids.append(grid)
+
+        if(len(self._grids) > self._max_size):
+            self._grids = self._grids[0:self._max_size]
 
     def get_avg_fitness(self):
         sum_fitness = 0
