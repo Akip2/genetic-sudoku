@@ -33,8 +33,8 @@ class Grid:
 
         return res
 
-    def get_column_conflicts(self):
-        duplicates = []
+    def get_column_conflict_coords(self) -> set[tuple[int, int]]:
+        conflicts = set()
 
         for i in range(9):
             column = self.get_column(i)
@@ -42,19 +42,17 @@ class Grid:
 
             for j, tile in enumerate(column):
                 value = tile.get_value()
-                if value not in values:
-                    values[value] = []
-
-                values[value].append((j, i))
+                values.setdefault(value, []).append((j, i))
 
             for coords in values.values():
                 if len(coords) > 1:
-                    duplicates.append(coords)
+                    conflicts.update(coords)
 
-        return duplicates
+        return conflicts
 
-    def get_row_conflicts(self):
-        duplicates = []
+
+    def get_row_conflict_coords(self) -> set[tuple[int, int]]:
+        conflicts = set()
 
         for i in range(9):
             row = self.get_row(i)
@@ -62,16 +60,17 @@ class Grid:
 
             for j, tile in enumerate(row):
                 value = tile.get_value()
-                if value not in values:
-                    values[value] = []
-
-                values[value].append((i, j))
+                values.setdefault(value, []).append((i, j))
 
             for coords in values.values():
                 if len(coords) > 1:
-                    duplicates.append(coords)
+                    conflicts.update(coords)
 
-        return duplicates
+        return conflicts
+
+
+    def get_conflict_coords(self) -> set[tuple[int, int]]:
+        return self.get_column_conflict_coords() | self.get_row_conflict_coords()
 
     def get_column_repetitions_nb(self):
         res = 0
@@ -102,6 +101,24 @@ class Grid:
             res += 9 - len(no_repetitions)
 
         return res
+
+    def get_block_from_tile_coord(self, coord: tuple[int, int]):
+        row, col = coord
+        block_index = (row // 3) * 3 + (col // 3)
+
+        return self._blocks[block_index]
+
+    def get_tile_index_in_block(self, coord: tuple[int, int]) -> int:
+        row, col = coord
+        return (row % 3) * 3 + (col % 3)
+
+    def _get_tile(self, coord: tuple[int, int]):
+        row, col = coord
+
+        return self.get_row(row)[col]
+
+    def is_tile_fixed(self, coord: tuple[int, int]):
+        return self._get_tile(coord).is_fixed()
 
     def set_fitness(self, fitness: float):
         self._fitness = fitness

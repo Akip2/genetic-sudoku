@@ -68,10 +68,10 @@ base_grid = Grid(blocks)
 print(str(base_grid))
 
 options = GeneticAlgorithmOptions(
-    initial_population_size=50,
-    max_population_size=100,
+    initial_population_size=250,
+    max_population_size=500,
     tournament_size=5
 )
 
 algo = GeneticAlgorithm(options)
-algo.run(base_grid, 500)
+algo.run(base_grid)

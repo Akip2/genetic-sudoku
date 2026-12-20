@@ -39,4 +39,21 @@ class Block:
                 value = missing_values.pop(random_index)
 
                 tile.set_value(value)
-    
+
+    def switch_tile_randomly(self, tile_index: int):
+        tile_to_switch = self._tiles[tile_index]
+
+        candidates = [
+            tile for i, tile in enumerate(self._tiles)
+            if i != tile_index and not tile.is_fixed()
+        ]
+
+        if not candidates:
+            return
+
+        random_tile = random.choice(candidates)
+
+        tile_value = tile_to_switch.get_value()
+
+        tile_to_switch.set_value(random_tile.get_value())
+        random_tile.set_value(tile_value)

@@ -56,20 +56,55 @@ class GeneticAlgorithm:
                 blocks_one.append(dominant_grid.get_block(i))
                 blocks_two.append(recessive_grid.get_block(i))
 
-        return [Grid(blocks_one), Grid(blocks_two)]
+        return [Grid(deepcopy(blocks_one)), Grid(deepcopy(blocks_two))]
 
-    def run(self, grid_to_solve: Grid, iterations: int = 1000):
+    def _mutate(self, grid: Grid):
+        conflicts = grid.get_conflict_coords()
+        if(len(conflicts) == 0):
+            return
+
+        coord = random.choice(list(conflicts))
+        while grid.is_tile_fixed(coord):
+            coord = random.choice(list(conflicts))
+
+        block = grid.get_block_from_tile_coord(coord)
+        tile_index = grid.get_tile_index_in_block(coord)
+        block.switch_tile_randomly(tile_index)
+
+    def run(self, grid_to_solve: Grid):
         sorted_grids = self._generate_grids(grid_to_solve)
 
         print("Base fitness:", sorted_grids.get_avg_fitness())
 
-        for i in range(iterations):
+        i= 0
+        found_solution = False
+        while not found_solution:
             parent_one = self._select_grid_to_cross(sorted_grids, self._options.tournament_size)
             parent_two = self._select_grid_to_cross(sorted_grids, self._options.tournament_size)
 
             children = self._cross(parent_one, parent_two)
             for child in children:
-                child.set_fitness(self._fitness(child))
+                self._mutate(child)
+
+                fitness = self._fitness(child)
+                child.set_fitness(fitness)
+
                 sorted_grids.add(child)
 
-            print("Iteration " + str(i) + ": " + str(sorted_grids.get_avg_fitness()))
+                if(fitness == 0):
+                    found_solution = True
+
+            print(
+                f"-------------------------\n"
+                f"Iteration {i}\n"
+                f"avg fitness: {sorted_grids.get_avg_fitness()}\n"
+                f"best fitness: {sorted_grids[0].get_fitness()}"
+            )
+            
+            i += 1
+
+        print(
+            f"-------------------------\n"
+            f"Best solution:\n"
+            f"{sorted_grids[0]}"
+        )
