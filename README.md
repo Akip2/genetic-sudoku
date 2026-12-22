@@ -13,7 +13,8 @@ The starting grid and its clues are defined directly in `src/main.py`.
 From the repository root, run:
 
 ```powershell
-py src\main.py
+cd src
+python -m main
 ```
 
 The program displays the starting grid, search progress (average and best
