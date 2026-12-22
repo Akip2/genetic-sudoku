@@ -27,8 +27,8 @@ class GeneticAlgorithm:
     def _fitness(self, grid: Grid):
         return -(grid.get_column_repetitions_nb() + grid.get_row_repetitions_nb())
 
-    def _select_grid_to_cross(self, grids: SortedGridList, tournament_size: int):
-        contestants = random.sample(list(grids), tournament_size)
+    def _select_grid_to_cross(self, grids: SortedGridList):
+        contestants = random.sample(list(grids), self._options.tournament_size)
         return max(contestants, key=lambda x: x.get_fitness())
 
     def _cross(self, grid_one: Grid, grid_two: Grid):
@@ -79,8 +79,8 @@ class GeneticAlgorithm:
         i= 0
         found_solution = False
         while not found_solution:
-            parent_one = self._select_grid_to_cross(sorted_grids, self._options.tournament_size)
-            parent_two = self._select_grid_to_cross(sorted_grids, self._options.tournament_size)
+            parent_one = self._select_grid_to_cross(sorted_grids)
+            parent_two = self._select_grid_to_cross(sorted_grids)
 
             children = self._cross(parent_one, parent_two)
             for child in children:
